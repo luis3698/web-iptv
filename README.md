@@ -11,9 +11,9 @@ HTML + CSS + JavaScript sin dependencias · bilingüe ES/EN · tema oscuro
 ```
 
 > [!NOTE]
-> El código fuente de las aplicaciones está en el repositorio
-> [**luis3698/iptv**](https://github.com/luis3698/iptv). Este repositorio
-> contiene únicamente la página de descargas. Los instaladores se publican en
+> El código fuente de las aplicaciones (reproductor de Windows, app de Google TV y
+> mando Android) se mantiene en un repositorio privado. Este repositorio contiene
+> únicamente la página de descargas. Los instaladores se publican en
 > [Releases](https://github.com/luis3698/web-iptv/releases/latest).
 
 ## Qué contiene
