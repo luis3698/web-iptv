@@ -1,16 +1,16 @@
 ﻿<#
     sync-downloads.ps1
     ==================
-    Copia los instaladores compilados a `web/downloads/` y pone al día la tabla
-    de descargas de `index.html`: tamaño y huella SHA-256 de cada archivo.
+    Pone al día la tabla de descargas de `index.html` con el tamaño y la huella
+    SHA-256 de cada instalador compilado. Los archivos se publican en Releases.
 
     Por qué existe
     --------------
     Los tamaños y las huellas están escritos en el HTML porque una página
     estática no puede calcularlos sola, y una huella equivocada es peor que no
     publicar ninguna: quien la comprueba concluye que el archivo está
-    manipulado. Copiar los binarios a mano y actualizar seis celdas a mano es
-    justo la clase de tarea en la que uno se olvida de una.
+    manipulado. Actualizar seis celdas a mano es justo la clase de tarea en la
+    que uno se olvida de una.
 
     Uso
     ---
@@ -31,14 +31,10 @@ $ErrorActionPreference = 'Stop'
 $webRoot     = Split-Path -Parent $MyInvocation.MyCommand.Path
 $projectRoot = Split-Path -Parent $webRoot
 if (-not $Source) { $Source = Join-Path $projectRoot 'dist' }
-$downloads   = Join-Path $webRoot 'downloads'
 $indexPath   = Join-Path $webRoot 'index.html'
 
 if (-not (Test-Path $Source)) {
     throw "No existe la carpeta de origen: $Source. Compila primero los instaladores."
-}
-if (-not (Test-Path $downloads)) {
-    New-Item -ItemType Directory -Path $downloads | Out-Null
 }
 
 # Formato español de tamaño: coma decimal y MB, que es como se lee en la página.
@@ -54,8 +50,6 @@ $updated = 0
 # por extension, que ademas deja claro que solo entran esos dos formatos.
 Get-ChildItem -Path $Source -File | Where-Object { $_.Extension -in '.exe', '.apk' } | ForEach-Object {
     $file = $_
-    Copy-Item -Path $file.FullName -Destination (Join-Path $downloads $file.Name) -Force
-
     $hash = (Get-FileHash -Path $file.FullName -Algorithm SHA256).Hash.ToLower()
     $size = Format-Size $file.Length
     $ext  = $file.Extension.ToLower()
@@ -75,7 +69,7 @@ Get-ChildItem -Path $Source -File | Where-Object { $_.Extension -in '.exe', '.ap
     })
 
     # --- botón de la portada -------------------------------------------- #
-    $ctaPattern = '(?s)(<a class="btn[^"]*" href="downloads/' + [regex]::Escape($file.Name) + '" download>.*?<span class="btn__meta">)[^<]*(</span>)'
+    $ctaPattern = '(?s)(<a class="btn[^"]*" href="[^"]*/' + [regex]::Escape($file.Name) + '" download>.*?<span class="btn__meta">)[^<]*(</span>)'
     $html = [regex]::Replace($html, $ctaPattern, "`${1}$ext · $size`${2}")
 
     $updated++
@@ -89,5 +83,5 @@ if ($updated -eq 0) {
     # codificador UTF-8 sin firma.
     [System.IO.File]::WriteAllText($indexPath, $html, (New-Object System.Text.UTF8Encoding($false)))
     Write-Host ""
-    Write-Host "$updated archivo(s) copiados a web/downloads y anotados en index.html." -ForegroundColor Green
+    Write-Host "$updated archivo(s) anotados en index.html." -ForegroundColor Green
 }

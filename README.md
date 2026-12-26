@@ -13,7 +13,8 @@ HTML + CSS + JavaScript sin dependencias · bilingüe ES/EN · tema oscuro
 > [!NOTE]
 > El código fuente de las aplicaciones está en el repositorio
 > [**luis3698/iptv**](https://github.com/luis3698/iptv). Este repositorio
-> contiene únicamente la página de descargas y los binarios que sirve.
+> contiene únicamente la página de descargas. Los instaladores se publican en
+> [Releases](https://github.com/luis3698/web-iptv/releases/latest).
 
 ## Qué contiene
 
@@ -24,8 +25,7 @@ HTML + CSS + JavaScript sin dependencias · bilingüe ES/EN · tema oscuro
 | `assets/js/i18n.js` | Traducción español / inglés en el propio navegador |
 | `assets/js/main.js` | Interacciones de la página |
 | `assets/img/` | Icono de la aplicación, favicons e imagen de vista previa |
-| `downloads/` | Los instaladores que la página ofrece |
-| `sync-downloads.ps1` | Actualiza los instaladores y su tabla de descargas |
+| `sync-downloads.ps1` | Actualiza tamaños y huellas en la tabla de descargas |
 
 ## Descargas que publica
 
@@ -42,8 +42,9 @@ directamente en el HTML: un sitio estático no puede calcularlos solo, y una
 huella equivocada es peor que no publicar ninguna, porque quien la comprueba
 concluye que el archivo está manipulado.
 
-`sync-downloads.ps1` automatiza ese trabajo: copia los binarios, recalcula
-tamaños y huellas, y reescribe las celdas correspondientes de `index.html`.
+1. Sube los archivos nuevos a una [versión](https://github.com/luis3698/web-iptv/releases/new). La página siempre enlaza a la última.
+2. Si cambia el nombre de algún archivo, actualízalo en `index.html`.
+3. Ejecuta `sync-downloads.ps1`, que recalcula tamaños y huellas y reescribe las celdas correspondientes de `index.html`.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File sync-downloads.ps1 -Source "RUTA\A\dist"
